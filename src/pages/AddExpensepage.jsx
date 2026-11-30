@@ -1,11 +1,12 @@
 import Expenseform from "../components/Expenseform";
-import Navbar from "../components/Navbar";
+import { useTheme } from "../context/ThemeContext";
 
 export default function AddExpensepage() {
-    return(
-        <>
-        <Navbar/>
-        <Expenseform/>
-        </>
+    const { theme } = useTheme();
+
+    return (
+        <main className={`add-expense-page ${theme}`}>
+            <Expenseform />
+        </main>
     );
 }

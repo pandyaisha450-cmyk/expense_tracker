@@ -3,10 +3,14 @@ import '../styles/Expenselist.css';
 import ConfirmationModel from './ConfirmationModel';
 import EditModel from './EditModel';
 import { useNavigate } from 'react-router-dom';
+import { useTheme } from '../context/ThemeContext';
 
 function Expenselist() {
+    const { theme } = useTheme();
     const [expenses, setExpenses] = useState([]);
     const [deleteExpense, setDeleteExpense] = useState(null);
+    const[filter,setfilter]=useState("all");
+    const[searchTerm,setsearchTerm]=useState('');
     const [openModel, setOpenModel] = useState(false);
     const [editId, setEditId] = useState(null);
     const navigate = useNavigate();
@@ -26,6 +30,18 @@ function Expenselist() {
     (sum, item) => sum + Number(item.amount),
     0
     );
+
+    const filteredExpenses= expenses.filter((item) =>{
+        const matchesCategory = filter === 'all' || item.category === filter;
+        const matchesSearch = item.description.toLowerCase().includes(searchTerm.toLocaleLowerCase());
+        return matchesCategory && matchesSearch;
+    });
+    const handleFilterChange = (e)=>{
+        setfilter(e.target.value);
+    };
+    const handleSearchChange = (e)=>{
+        setsearchTerm(e.target.value);
+    };
 
     const handleDelete =(id) => {
         const updatedExpenses = expenses.filter(
@@ -53,7 +69,7 @@ function Expenselist() {
 
 return (
     <>
-    <div className="Expenselist">
+    <div className={`Expenselist ${ theme }`}>
         <div className="list-search">
             <div>
                 <h1>your expenses</h1>
@@ -63,17 +79,21 @@ return (
             </div>
 
             <div>
-                <select>
-                    <option>All categories</option>
-                    <option>Food</option>
-                    <option>Travel</option>
-                    <option>Shopping</option>
-                    <option>Entertainment</option>
+                <select value={filter} onChange={handleFilterChange}>
+                    <option value="all">All categories</option>
+                   <option value="Food">Food</option>
+                    <option value="Shopping">Shopping</option>
+                    <option value="Transportation">Transportation</option>
+                    <option value="Education">Education</option>
+                    <option value="Phonebill">Phonebill</option>
+                    <option value="Entertainment">Entertainment</option>
                 </select>
 
                 <input 
                 type="search"
                 placeholder="search expense..."
+                value={searchTerm}
+                onChange={handleSearchChange}
                 />
             </div>
     </div>
@@ -90,7 +110,7 @@ return (
         </thead>
         
         <tbody>
-            {expenses.length>0?(expenses.map((expenses)=>(
+            {filteredExpenses.length>0?(filteredExpenses.map((expenses)=>(
                 <tr key={expenses.id}>
                     <td>{expenses.amount}</td>
                     <td>{expenses.description}</td>
@@ -115,7 +135,7 @@ return (
             }
             
             <tr className="expense-total">
-                <td colSpan="7">total Amount: {totalAmount}</td>
+                <td colSpan="7">total Amount:₹{totalAmount}</td>
             </tr>
         </tbody>
     </table>

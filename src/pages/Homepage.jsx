@@ -1,12 +1,15 @@
+
 import Expenselist from "../components/Expenselist";
-import Navbar from "../components/Navbar";
+import "../styles/HomePage.css"
+import { useTheme } from "../context/ThemeContext";
 
 export default function Homepage() {
+    const {theme} = useTheme();
     
     return(
-        <>
-        <Navbar/>
+        <main className={`home-page ${theme}`}>
+        
         <Expenselist/>
-        </>
+        </main>
     );
 }
